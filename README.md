@@ -21,6 +21,7 @@
 ## 从哪里开始
 
 - **想理解做过什么**，先看[功能、证据与局限](docs/STATUS.md)，里面列出了失败过的版本和实拍结论。
+- **想准备官方文件**，看[下载四份富士官方固件](docs/DOWNLOAD.md)，按机型链接、按钮和文件名一步步操作。
 - **手上已有文件**，从 GitHub 仓库选择 **Code → Download ZIP**，解压后双击 [check-files.html](tools/check-files.html)，选择原厂 `.DAT` 或一对启动文件。校验在本地进行。[文件校验、启动和恢复](docs/USAGE.md)
 - **想复现工程**，见[构建流程和可复核证据](docs/REPRODUCIBILITY.md)。文档说明实际构建所依赖的输入、阶段和验收条件，也标出了当前公开版本的边界。
 - **想了解为何没有固件下载**，见[发布范围、权利与风险](docs/DISTRIBUTION.md)及[第三方来源](THIRD_PARTY_NOTICES.md)。

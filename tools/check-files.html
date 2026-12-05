@@ -21,7 +21,7 @@
 <body>
   <main>
     <h1>X-T30 文件校验</h1>
-    <p>适用于第一代 X-T30、机身固件 2.01。选择官方 <code>FWUP0020.DAT</code>，或一次选中同一套 <code>ffboot.bin</code> 和 <code>ffinit.bin</code>。</p>
+    <p>适用于第一代 X-T30、机身固件 2.01。选择一份或多份官方 <code>.DAT</code>，或一次选中同一套 <code>ffboot.bin</code> 和 <code>ffinit.bin</code>。</p>
     <form id="checker">
       <label for="files">选择本机文件</label>
       <input id="files" type="file" accept=".dat,.bin" multiple required>
@@ -37,7 +37,12 @@
   <script>
     "use strict";
 
-    const official = ["fwup0020.dat", 50119956, "68388ed62e4900955d0b617b90396262f01c32e3ea08ff1412025ae285435914"];
+    const official = [
+      ["fwup0020.dat", 50119956, "68388ed62e4900955d0b617b90396262f01c32e3ea08ff1412025ae285435914", "X-T30 2.01"],
+      ["fwup0019.dat", 50136252, "9f2c75fd8a16a1d71b9218f6dbd3144b1f11820bcecd3a9608c8cda9f25f95a3", "X-T3 5.11"],
+      ["fwup0024.dat", 51278280, "853d273b5603d3a2b93493f0ebd6a762b0b4b6bdc70317777775ae5f8ed93bc5", "X-T4 2.12"],
+      ["fwup0037.dat", 110561516, "8a32087606b1ded920458042528054b3b0416fbb04873e6840cfde031abd0d79", "X-T30 III 1.10"],
+    ];
     const fast = [
       ["ffboot.bin", 29716480, "562a73fea51e1da7045bf6f9f728cd7bebb8decb94793dfd08ad5eaee751ab9f"],
       ["ffinit.bin", 40808, "dfcfa28f6248f8b616a38ca786d0342c93a5b3094510f00987fdcfa346a0994b"],
@@ -46,13 +51,20 @@
       ["ffboot.bin", 63664128, "3b5b42f71148d1fb01baf6a808daa02cb06e96a143a8914da49547bf798f25e2"],
       ["ffinit.bin", 40808, "0a8823e4e2e2ce9f9f75d46b0f96fc254caaea30170cb0ca7d85b20b03c4250d"],
     ];
+    const known = [...official, ...fast, ...standard];
+    const maxSize = Math.max(...known.map(([, size]) => size));
 
     function matches(entry, [name, size, digest]) {
       return entry.name.toLowerCase() === name && entry.size === size && entry.digest === digest;
     }
 
     function classify(entries) {
-      if (entries.length === 1 && matches(entries[0], official)) return "匹配 X-T30 2.01 原厂更新文件。";
+      const verified = official.filter(expected => entries.some(entry => matches(entry, expected)));
+      if (verified.length === entries.length) {
+        if (verified.length === official.length) return "四份官方输入全部匹配。";
+        if (verified.length === 1) return `匹配 ${verified[0][3]} 原厂更新文件。`;
+        return `所选 ${verified.length} 份官方输入均匹配。`;
+      }
       if (entries.length === 2) {
         for (const [label, pair] of [["快速日用版", fast], ["标准日用版", standard]]) {
           if (pair.every(expected => entries.some(entry => matches(entry, expected)))) {
@@ -60,8 +72,8 @@
           }
         }
       }
-      if (entries.some(entry => [official, ...fast, ...standard].some(expected => matches(entry, expected)))) {
-        return "有已知文件，但这组选件无法通过。请检查是否选齐、混用了版本，或同时选了原厂和启动文件。";
+      if (entries.some(entry => known.some(expected => matches(entry, expected)))) {
+        return "这组文件未通过校验。请检查文件名、版本、重复项或混用的启动文件。";
       }
       return "未匹配已知文件，请核对机型、版本、文件名和来源后再上机。";
     }
@@ -82,8 +94,8 @@
         status.textContent = "浏览器无法执行校验，请使用文档里的系统命令。";
         return;
       }
-      if (!files.length || files.length > 2 || files.some(file => file.size > 64 * 1024 * 1024)) {
-        status.textContent = "请选择一个原厂更新文件，或者两份已知大小的实验启动文件。";
+      if (!files.length || files.length > official.length || files.some(file => file.size > maxSize)) {
+        status.textContent = "请选择最多四份官方固件，或一对已知大小的实验启动文件。";
         return;
       }
       input.disabled = button.disabled = true;
@@ -93,9 +105,11 @@
         for (const file of files) {
           const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
           const digest = Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("");
-          entries.push({ name: file.name, size: file.size, digest });
+          const entry = { name: file.name, size: file.size, digest };
+          entries.push(entry);
+          const label = known.some(expected => matches(entry, expected)) ? "已匹配" : "未匹配";
           const item = document.createElement("li");
-          item.textContent = `${file.name} · ${file.size.toLocaleString()} 字节 · ${digest}`;
+          item.textContent = `${label} · ${file.name} · ${file.size.toLocaleString()} 字节 · ${digest}`;
           details.append(item);
         }
         status.textContent = classify(entries);
