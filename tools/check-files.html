@@ -62,8 +62,8 @@
       const verified = official.filter(expected => entries.some(entry => matches(entry, expected)));
       if (verified.length === entries.length) {
         if (verified.length === official.length) return "四份官方输入全部匹配。";
-        if (verified.length === 1) return `匹配 ${verified[0][3]} 原厂更新文件。`;
-        return `所选 ${verified.length} 份官方输入均匹配。`;
+        const missing = official.filter(expected => !verified.includes(expected)).map(expected => expected[3]);
+        return `已匹配 ${verified.length} / ${official.length} 份官方输入。还没核对 ${missing.join("、")}。`;
       }
       if (entries.length === 2) {
         for (const [label, pair] of [["快速日用版", fast], ["标准日用版", standard]]) {

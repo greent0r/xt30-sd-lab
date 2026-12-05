@@ -1,35 +1,22 @@
 # X-T30 SD Lab
 
-[English](README.en.md)
+第一代富士 **X-T30 2.01** 的独立社区研究。公开版提供**实验记录、官方固件下载指南和离线校验器**。固件二进制与公众生成器尚未发布。
 
-这是一个非营利、独立的社区研究项目，记录如何在**第一代富士 X-T30、机身固件 2.01** 上研究 SD 卡启动、胶片模拟、彩色效果蓝和自动白平衡。项目与富士胶片株式会社无隶属、赞助或背书关系。
+**[下载指南和校验器 ZIP](https://github.com/greent0r/xt30-sd-lab/releases/latest/download/xt30-sd-lab.zip)** · [发布说明](https://github.com/greent0r/xt30-sd-lab/releases/latest)
 
-**这里发布原创研究记录和文件校验器。** 页面里的 `ffboot.bin` 和 `ffinit.bin` 是实验用启动文件的名称。本仓库没有这些文件，也没有可生成这两个文件的公开工具。只想更新原厂固件的用户请直接使用[富士 X-T30 官方下载页](https://www.fujifilm-x.com/zh-cn/support/download/firmware/cameras/x-t30/)。
+1. 按[官方固件下载指南](docs/DOWNLOAD.md)准备所需文件。
+2. 解压 ZIP，双击 `tools/check-files.html`。一次选中四份官方 `.DAT`，或选中一套已有的 `ffboot.bin` 和 `ffinit.bin`，再点 **校验 SHA-256**。文件留在本机。
 
-## 实现与验证
+日用实验版实现了四种胶片模拟、彩色效果蓝、白色优先和氛围优先。SD 启动和拍照在一台机身上做过实测。录像、闪光和机内 RAW 转换的白平衡路径做过模拟，实际输出仍待验证。 [功能与测试结果](docs/STATUS.md)
 
-| 项目 | 实验结果 |
-| --- | --- |
-| 四种胶片模拟 | 实现经典负片（NC）、ETERNA 漂白效果（EB）、怀旧负片（NN）、REALA ACE（RA）。上机检查过新增选项和更正后的图标，另有 NC 的 JPEG/RAF 样本。 |
-| 彩色效果蓝（Color Chrome FX Blue） | 实现关、弱、强三个档位，并接入菜单、Q 菜单和设置保存路径。拍过档位对照，菜单提交和保存逻辑做过模拟回归。 |
-| 白色优先、氛围优先 | 两档都在实际拍摄时应用到了 RAF，结果与原厂曲线在对应场景的计算一致。有些传感器配置下氛围优先与 AUTO 共用曲线。 |
-| SD 卡启动 | 在一台 X-T30 2.01 上实机启动过。约 29.7 MB 的快速版在测试卡上的人工计时约为 5–6 秒。不同卡和启动条件的速度可能不同。 |
-| 录像、闪光、机内 RAW 转换 | 接入了白平衡相关代码，做过电脑模拟。录像实际色彩、闪光实拍、机内 RAW 转换出片仍待验证。 |
+- [SD 启动和故障恢复](docs/USAGE.md)
+- [构建依赖、缺口和文件指纹](docs/REPRODUCIBILITY.md)
+- [发布范围、权利与风险](docs/DISTRIBUTION.md) · [第三方来源](THIRD_PARTY_NOTICES.md)
 
-完整说明见[功能、证据与局限](docs/STATUS.md)。实验支持范围不包括 X-T30 II、X-T30 III、其他机身固件版本、4:3 或 2.35:1 自定义画幅，以及刷入机身的安装方式。
+遇到问题可提 [Issue](https://github.com/greent0r/xt30-sd-lab/issues/new)，写明机身版本、卡型号、文件 SHA-256 和复现步骤。请勿上传固件、第三方补丁或含个人信息的照片与日志。
 
-## 从哪里开始
+本项目非营利，与富士胶片无隶属、赞助或背书关系。原创文档与校验器采用 [MIT 许可证](LICENSE)。
 
-- **想理解做过什么**，先看[功能、证据与局限](docs/STATUS.md)，里面列出了失败过的版本和实拍结论。
-- **想准备官方文件**，看[下载四份富士官方固件](docs/DOWNLOAD.md)，按机型链接、按钮和文件名一步步操作。
-- **手上已有文件**，从 GitHub 仓库选择 **Code → Download ZIP**，解压后双击 [check-files.html](tools/check-files.html)，选择原厂 `.DAT` 或一对启动文件。校验在本地进行。[文件校验、启动和恢复](docs/USAGE.md)
-- **想复现工程**，见[构建流程和可复核证据](docs/REPRODUCIBILITY.md)。文档说明实际构建所依赖的输入、阶段和验收条件，也标出了当前公开版本的边界。
-- **想了解为何没有固件下载**，见[发布范围、权利与风险](docs/DISTRIBUTION.md)及[第三方来源](THIRD_PARTY_NOTICES.md)。
+## English
 
-## 问题反馈
-
-请在 Issues 里写明机身型号和机身固件版本、SD 卡型号与文件系统、所用文件的 SHA-256、出问题的操作、能否回到原厂启动。可提交自己制作的最小复现描述。请勿上传固件、补丁、含序列号的照片、账号信息或带个人信息的日志。
-
-## 许可与声明
-
-本仓库的原创文档与校验器使用 [MIT](LICENSE) 许可。富士固件、商标、图标、字体、参考项目及其他第三方材料各自受其原有权利和条款约束。产品和功能名称用于识别被讨论的对象。项目以现状提供，适用法律规定不得排除的权利和责任优先。
+Independent research notes and an offline verifier for the **original Fujifilm X-T30, body firmware 2.01**. [Download the docs and verifier](https://github.com/greent0r/xt30-sd-lab/releases/latest/download/xt30-sd-lab.zip). Extract the ZIP and open `tools/check-files.html`. Guides are in Simplified Chinese. Firmware and a public builder are outside this release. [Official X-T30 firmware](https://www.fujifilm-x.com/global/support/download/firmware/cameras/x-t30/)
