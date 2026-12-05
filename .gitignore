@@ -1,0 +1,25 @@
+# Keep lab inputs, generated files, and camera samples out of Git.
+inputs/
+build/
+samples/
+private/
+__pycache__/
+*.bin
+*.dat
+*.DAT
+*.zip
+*.xz
+*.x3p
+*.patch
+*.delta
+*.RAF
+*.raf
+*.JPG
+*.jpg
+*.jpeg
+*.MOV
+*.mov
+*.mp4
+*.MP4
+.env
+.env.*

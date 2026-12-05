@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+  <title>X-T30 SD Lab · 文件校验</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color-scheme: light dark; }
+    body { margin: 0; }
+    main { max-width: 44rem; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.6; }
+    h1 { font-size: clamp(1.5rem, 4vw, 2.3rem); line-height: 1.25; }
+    form, section { padding: 1.25rem; border: 1px solid GrayText; border-radius: .5rem; }
+    section { margin-top: 1rem; }
+    label { font-weight: 600; }
+    input, button { display: block; margin-top: .8rem; font: inherit; max-width: 100%; }
+    button { padding: .3rem .8rem; }
+    li { margin: .6rem 0; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>X-T30 文件校验</h1>
+    <p>适用于第一代 X-T30、机身固件 2.01。选择官方 <code>FWUP0020.DAT</code>，或一次选中同一套 <code>ffboot.bin</code> 和 <code>ffinit.bin</code>。</p>
+    <form id="checker">
+      <label for="files">选择本机文件</label>
+      <input id="files" type="file" accept=".dat,.bin" multiple required>
+      <button id="submit" type="submit">校验 SHA-256</button>
+    </form>
+    <section id="result" aria-live="polite" hidden>
+      <strong id="status"></strong>
+      <ul id="details"></ul>
+    </section>
+    <p>离线计算，文件留在本机。校验通过仅表示文件与研究记录匹配。</p>
+    <noscript>请启用 JavaScript，或按仓库文档用系统自带工具核对 SHA-256。</noscript>
+  </main>
+  <script>
+    "use strict";
+
+    const official = ["fwup0020.dat", 50119956, "68388ed62e4900955d0b617b90396262f01c32e3ea08ff1412025ae285435914"];
+    const fast = [
+      ["ffboot.bin", 29716480, "562a73fea51e1da7045bf6f9f728cd7bebb8decb94793dfd08ad5eaee751ab9f"],
+      ["ffinit.bin", 40808, "dfcfa28f6248f8b616a38ca786d0342c93a5b3094510f00987fdcfa346a0994b"],
+    ];
+    const standard = [
+      ["ffboot.bin", 63664128, "3b5b42f71148d1fb01baf6a808daa02cb06e96a143a8914da49547bf798f25e2"],
+      ["ffinit.bin", 40808, "0a8823e4e2e2ce9f9f75d46b0f96fc254caaea30170cb0ca7d85b20b03c4250d"],
+    ];
+
+    function matches(entry, [name, size, digest]) {
+      return entry.name.toLowerCase() === name && entry.size === size && entry.digest === digest;
+    }
+
+    function classify(entries) {
+      if (entries.length === 1 && matches(entries[0], official)) return "匹配 X-T30 2.01 原厂更新文件。";
+      if (entries.length === 2) {
+        for (const [label, pair] of [["快速日用版", fast], ["标准日用版", standard]]) {
+          if (pair.every(expected => entries.some(entry => matches(entry, expected)))) {
+            return `校验通过，两份文件同属${label}。`;
+          }
+        }
+      }
+      if (entries.some(entry => [official, ...fast, ...standard].some(expected => matches(entry, expected)))) {
+        return "有已知文件，但这组选件无法通过。请检查是否选齐、混用了版本，或同时选了原厂和启动文件。";
+      }
+      return "未匹配已知文件，请核对机型、版本、文件名和来源后再上机。";
+    }
+
+    const input = document.querySelector("#files");
+    const button = document.querySelector("#submit");
+    const result = document.querySelector("#result");
+    const status = document.querySelector("#status");
+    const details = document.querySelector("#details");
+
+    input.addEventListener("change", () => { result.hidden = true; });
+    document.querySelector("#checker").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const files = Array.from(input.files);
+      result.hidden = false;
+      details.replaceChildren();
+      if (!globalThis.crypto?.subtle) {
+        status.textContent = "浏览器无法执行校验，请使用文档里的系统命令。";
+        return;
+      }
+      if (!files.length || files.length > 2 || files.some(file => file.size > 64 * 1024 * 1024)) {
+        status.textContent = "请选择一个原厂更新文件，或者两份已知大小的实验启动文件。";
+        return;
+      }
+      input.disabled = button.disabled = true;
+      status.textContent = "正在校验…";
+      try {
+        const entries = [];
+        for (const file of files) {
+          const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
+          const digest = Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("");
+          entries.push({ name: file.name, size: file.size, digest });
+          const item = document.createElement("li");
+          item.textContent = `${file.name} · ${file.size.toLocaleString()} 字节 · ${digest}`;
+          details.append(item);
+        }
+        status.textContent = classify(entries);
+      } catch {
+        status.textContent = "读取失败，请重新选择本机文件后再试。";
+      } finally {
+        input.disabled = button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
