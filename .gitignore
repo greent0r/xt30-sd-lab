@@ -4,6 +4,8 @@ build/
 samples/
 private/
 __pycache__/
+.xt30-build-*/
+XT30-SD*/
 *.bin
 *.dat
 *.DAT
@@ -12,6 +14,8 @@ __pycache__/
 *.x3p
 *.patch
 *.delta
+*.wasm
+*.ttf
 *.RAF
 *.raf
 *.JPG

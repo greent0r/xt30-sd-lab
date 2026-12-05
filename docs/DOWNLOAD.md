@@ -23,4 +23,4 @@
 1. [下载指南和校验器 ZIP](https://github.com/greent0r/xt30-sd-lab/releases/latest/download/xt30-sd-lab.zip)，解压后双击 `tools/check-files.html`，用浏览器打开。
 2. 一次选中四份 `.DAT`，点 **校验 SHA-256**。看到“四份官方输入全部匹配”就说明文件准备好了。也可以先下载一份、核对一份。校验在本机完成。
 
-这四份文件是研究输入。对于第一代 **X-T30**，只有 `FWUP0020.DAT` 对应该机身的原厂升级。[构建进度](REPRODUCIBILITY.md) · [SD 启动说明](USAGE.md)
+这四份文件是研究输入。对于第一代 **X-T30**，只有 `FWUP0020.DAT` 对应该机身的原厂升级。要生成实验用启动文件，请继续[生成教程](BUILD.md)。 [SD 启动说明](USAGE.md)

@@ -2,9 +2,9 @@
 
 这是第一代富士 **X-T30（机身固件 2.01）** 的独立、非营利研究项目。实验在一台 X-T30 上通过 SD 卡启动，研究更快的 SD 加载、四款胶片模拟、彩色效果蓝和两种自动白平衡。X-T30 II 和 X-T30 III 在部分实验中是参考机型，适用机身仍为一代 X-T30 2.01。
 
-**[下载指南和校验器 ZIP](https://github.com/greent0r/xt30-sd-lab/releases/latest/download/xt30-sd-lab.zip)** · [发布说明](https://github.com/greent0r/xt30-sd-lab/releases/latest)
+**[下载生成工具和完整说明 ZIP](https://github.com/greent0r/xt30-sd-lab/releases/latest/download/xt30-sd-lab.zip)** · [发布说明](https://github.com/greent0r/xt30-sd-lab/releases/latest)
 
-公开包包含完整实验说明、官方下载指南、文件校验指纹和离线校验器。用户可现在下载官方输入、校验文件，也可核对自己已有的启动文件。**定制固件、公众生成器尚未发布。** 维护机上的本地脚本已经重建出同一套日用文件，公众复现仍有输入准备、移植和权利核对工作。
+**可以在 Windows 本地生成启动文件。** 按[小白生成教程](docs/BUILD.md)准备输入，双击 `Generate-XT30.cmd`，选择输入文件夹即可。公开包包含生成工具源码、实验说明和校验器。成品在你自己的电脑生成。
 
 ## 做了什么，验证到哪一步
 
@@ -18,9 +18,9 @@
 
 ## 准备、复现和使用
 
-1. 按[官方固件下载指南](docs/DOWNLOAD.md)准备所需文件。
-2. 解压 ZIP，双击 `tools/check-files.html`。一次选中四份官方 `.DAT`，或选中一套已有的 `ffboot.bin` 和 `ffinit.bin`，再点 **校验 SHA-256**。文件留在本机。
-3. 已合法取得实验启动文件的用户，可阅读[备份、SD 启动和恢复](docs/USAGE.md)。先用专用测试卡验证开关机、菜单、拍照和回放。
+1. 按[小白生成教程](docs/BUILD.md)下载四份官方 `.DAT`，放在同一个文件夹，再解压工具包。
+2. 双击 **`Generate-XT30.cmd`**，选中输入文件夹。程序会核对输入并打开有两份 `.bin` 的结果目录。
+3. 按[备份、SD 启动和恢复](docs/USAGE.md)操作。想单独核对文件时，打开 `tools/check-files.html`。
 
 | 需要了解 | 在哪里看 |
 | --- | --- |
@@ -35,8 +35,8 @@
 
 ## 许可与声明
 
-项目免费、非营利，与富士胶片无隶属、赞助或背书关系。[MIT 许可证](LICENSE)适用于本仓库的原创文档与校验器。富士固件、品牌、图标、校准数据和其他上游材料适用各自权利及条款。请勿在仓库或 Issue 上传专有文件、第三方补丁或含有个人信息的照片和日志。 [声明与权利反馈](docs/DISTRIBUTION.md)
+项目免费、非营利，与富士胶片无隶属、赞助或背书关系。[MIT 许可证](LICENSE)适用于本仓库的原创文档与工具源码。富士固件、品牌、图标、校准数据和其他上游材料适用各自权利及条款。请勿在仓库或 Issue 上传专有文件、第三方补丁或含有个人信息的照片和日志。 [声明与权利反馈](docs/DISTRIBUTION.md)
 
 ## English
 
-Independent research notes and an offline verifier for the **original Fujifilm X-T30, body firmware 2.01**. [Download the docs and verifier](https://github.com/greent0r/xt30-sd-lab/releases/latest/download/xt30-sd-lab.zip). Extract the ZIP and open `tools/check-files.html`. Guides are in Simplified Chinese. Firmware and a public builder are outside this release. [Official X-T30 firmware](https://www.fujifilm-x.com/global/support/download/firmware/cameras/x-t30/)
+Independent research, a local Windows builder and an offline verifier for the **original Fujifilm X-T30, body firmware 2.01**. [Download the tools and guides](https://github.com/greent0r/xt30-sd-lab/releases/latest/download/xt30-sd-lab.zip). The [guide](docs/BUILD.md) lists the inputs supplied by the user. Firmware is generated locally. [Official X-T30 firmware](https://www.fujifilm-x.com/global/support/download/firmware/cameras/x-t30/)
