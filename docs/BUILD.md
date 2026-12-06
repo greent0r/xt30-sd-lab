@@ -22,6 +22,7 @@
 
 - **官方文件缺少或 SHA-256 不匹配**。按指南核对原始文件名和版本。浏览器添加 `(1)` 时先确认文件正确，再改回原名。
 - **参考文件不匹配**。工具自动核对恢复文件和参考数据。出现摘要不符时请保留错误提示并反馈。 [所需指纹](REPRODUCIBILITY.md#基线和参考文件的校验指纹)
-- **联网或下载失败**。检查能否访问 `python.org`、`nodejs.org`、`fujimod.com`、`files.pythonhosted.org` 和 `raw.githubusercontent.com`。上游固定版本不可用时，生成会停止。完整两件套通过校验后才会出现在结果文件夹。
+- **第 2 步显示 HTTP 404**。错误信息会列出下载地址。v0.2.0 使用的 FujiMod 网页资源已经失效，请换用[最新工具 ZIP](https://github.com/greent0r/xt30-sd-lab/releases/latest/download/xt30-sd-lab.zip)，仍选原来存放四份 `.DAT` 的文件夹。
+- **联网或下载失败**。检查能否访问 `python.org`、`nodejs.org`、`github.com`、`files.pythonhosted.org` 和 `raw.githubusercontent.com`。生成器从 [FujiMod 的固定版本发布页](https://github.com/justjake/fujimod/releases/tag/build-f93adfeb7ab4e24ffc11d347b0757436bdf5bf4b)取得恢复组件。只有完整两件套通过校验后，才会出现在结果文件夹。
 
 已有 Windows x64 Python 3.11 时，也可执行 `py -3.11 generator/build.py --input-dir "C:\XT30 输入"`，将目录替换成自己的实际位置。

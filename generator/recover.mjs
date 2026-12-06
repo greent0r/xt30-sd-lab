@@ -1,11 +1,11 @@
 // Invoke FujiMod's published runtime with a locally supplied official update.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { a as initialize, r as sdCardTools } from './store.mjs';
+import { initialize, sdCardTools } from './package/dist/index.js';
 
 const [model, source, destination] = process.argv.slice(2);
 if (!['xt30-201', 'xt3-511'].includes(model)) throw Error('Unexpected recovery model');
-await initialize({ module_or_path: await readFile(new URL('./recovery.wasm', import.meta.url)) });
+await initialize({ module_or_path: await readFile(new URL('./package/pkg/fujimod_bg.wasm', import.meta.url)) });
 
 const card = sdCardTools.build(model, await readFile(source));
 try {

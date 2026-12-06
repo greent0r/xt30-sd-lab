@@ -5,7 +5,7 @@
 | 参考来源 | 用途与许可 |
 | --- | --- |
 | `zzzx99/XT30-custom-firmware` | 一代 X-T30 的复现研究和验证路线。研究时的公开快照标注 CC BY 4.0，发布核对时原仓库已无法公开访问。 |
-| [justjake/fujimod](https://github.com/justjake/fujimod) | SD 卡启动工具与恢复环境。上游声明 FujiMod 使用 GPLv2。 |
+| [justjake/fujimod](https://github.com/justjake/fujimod) | SD 卡启动工具与恢复环境。生成器从[固定版本 Release](https://github.com/justjake/fujimod/releases/tag/build-f93adfeb7ab4e24ffc11d347b0757436bdf5bf4b)获取并校验上游 JavaScript 包。FujiMod 使用 GPLv2，生成器的发行 ZIP 只收录本项目源码。 |
 | [johnborillo/xt3-cfw](https://github.com/johnborillo/xt3-cfw) | X-T3 胶片移植、文件校验与快速加载参考。上游仓库采用 MIT。 |
 | [Yiliiiiiiii/fujifilm-xt3-r6-firmware](https://github.com/Yiliiiiiiii/fujifilm-xt3-r6-firmware) | X-T3 R10 白平衡参考。生成器直接从上游获取固定版本的脚本和差分，本项目发布包没有附带这些文件。检查的快照没有明确的仓库级开源许可，本项目的 MIT 不适用于它们。 |
 | [富士胶片官方固件](https://www.fujifilm-x.com/zh-cn/support/download/firmware/cameras/x-t30/) | 实验比较所用的机身固件、图像处理资料和资源由权利人控制。本仓库的 MIT 不涵盖这些材料。 |

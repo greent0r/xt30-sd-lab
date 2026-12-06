@@ -7,10 +7,11 @@ import shutil
 import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
 from io import BytesIO
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 from zipfile import ZipFile
 
@@ -33,10 +34,21 @@ R10 = {
     "r10_stock511.x3p": "557746385bebcc8b0b5b431f9b8ed6b1491c309b929b109bd7ea0fee886f2cb6",
 }
 R10_URL = "https://raw.githubusercontent.com/Yiliiiiiiii/fujifilm-xt3-r6-firmware/765b3871e079d4f038715b7876a79656cbfacfd6/"
-RECOVERY_RUNTIME = {
-    "store.mjs": ("https://fujimod.com/assets/store-BZzB_qrX.js", "bfe31b59469eee9439070e0dcd8b650fc92490e71afce382f3ddaa1e08d4b608"),
-    "recovery.wasm": ("https://fujimod.com/assets/fujimod_bg-DGp7hMl6.wasm", "9358bb9c1328e80da088424a4ec819ea3f02e6203dc301ca2529d32b88c1572e"),
-}
+FUJIMOD_BUILD = "build-f93adfeb7ab4e24ffc11d347b0757436bdf5bf4b"
+FUJIMOD_RUNTIME = (
+    f"https://github.com/justjake/fujimod/releases/download/{FUJIMOD_BUILD}/fujimod-js.tgz",
+    "bd5d538d7d98c304a06db989abc082bb818fda45b1e2e51dabc924bb96ca8bb7",
+)
+FUJIMOD_FILES = (
+    "LICENSE",
+    "NOTICE",
+    "package.json",
+    "dist/index.js",
+    "pkg/fujimod.js",
+    "pkg/fujimod_bg.wasm",
+    "pkg/service-values.js",
+    "pkg/snippets/fujimod-usb-proxy-d2fd371320b02f8f/web/build/peer.js",
+)
 NODE_RUNTIME = ("https://nodejs.org/dist/v24.11.1/node-v24.11.1-win-x64.zip",
                 "5355ae6d7c49eddcfde7d34ac3486820600a831bf81dc3bdca5c8db6a9bb0e76")
 X3_CFW = "https://raw.githubusercontent.com/johnborillo/xt3-cfw/1ac513674cdf533cf106d89f865aaf309bf04c20/"
@@ -80,14 +92,24 @@ def download(url: str, digest: str) -> bytes:
     try:
         with urlopen(url, timeout=45) as response:
             data = response.read(limit + 1)
-    except URLError:
+    except (URLError, TimeoutError) as first_error:
+        if isinstance(first_error, HTTPError) and first_error.code == 404:
+            raise ValueError(f"依赖下载失败（HTTP 404）：{url}") from first_error
         with tempfile.TemporaryDirectory(prefix="xt30-download-") as temp:
             path = Path(temp) / "download"
             env = dict(os.environ, XT30_FETCH_URL=url, XT30_FETCH_FILE=str(path))
-            subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-                            "$ErrorActionPreference='Stop'; Invoke-WebRequest -UseBasicParsing "
-                            "-TimeoutSec 60 -Uri $env:XT30_FETCH_URL -OutFile $env:XT30_FETCH_FILE"],
-                           env=env, check=True)
+            fallback = subprocess.run(
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                 "$ErrorActionPreference='Stop'; try { Invoke-WebRequest -UseBasicParsing "
+                 "-TimeoutSec 60 -Uri $env:XT30_FETCH_URL -OutFile $env:XT30_FETCH_FILE } "
+                 "catch { if ($_.Exception.Response -and $_.Exception.Response.StatusCode) "
+                 "{ [Console]::Error.WriteLine('HTTP ' + [int]$_.Exception.Response.StatusCode) } "
+                 "else { [Console]::Error.WriteLine('network request failed') }; exit 1 }"],
+                env=env, capture_output=True,
+            )
+            if fallback.returncode:
+                status = fallback.stderr.decode("ascii", errors="replace").strip()
+                raise ValueError(f"依赖下载失败（{status or first_error}）：{url}") from first_error
             with path.open("rb") as stream:
                 data = stream.read(limit + 1)
     if len(data) > limit:
@@ -113,8 +135,15 @@ def prepare_tools(work: Path) -> None:
             archive.extractall(work / "xt30-analysis")
     recovery = work / "recovery"
     recovery.mkdir()
-    for name, source in RECOVERY_RUNTIME.items():
-        (recovery / name).write_bytes(download(*source))
+    with tarfile.open(fileobj=BytesIO(download(*FUJIMOD_RUNTIME)), mode="r:gz") as archive:
+        for name in FUJIMOD_FILES:
+            member = archive.getmember(f"package/{name}")
+            if not member.isfile():
+                raise ValueError(f"FujiMod 运行包文件格式异常：{name}")
+            target = recovery / "package" / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.extractfile(member) as source, target.open("wb") as output:
+                shutil.copyfileobj(source, output)
     shutil.copyfile(ROOT / "recover.mjs", recovery / "recover.mjs")
     with ZipFile(BytesIO(download(*NODE_RUNTIME))) as archive:
         (recovery / "node.exe").write_bytes(archive.read("node-v24.11.1-win-x64/node.exe"))
